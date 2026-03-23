@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Report: Future of Work & AI Synergy 2026</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            colors: {
+                sand: {
+                    50: '#fcfcfb',
+                    100: '#f5f4f1',
+                    200: '#e8e5de',
+                    300: '#d6d1c6',
+                    800: '#4a473e',
+                    900: '#3b3831'
+                },
+                slateblue: {
+                    500: '#5a6b8c',
+                    600: '#465673'
+                }
+            },
+            fontFamily: {
+                sans: ['Inter', 'system-ui', 'sans-serif'],
+                serif: ['Merriweather', 'Georgia', 'serif']
+            }
+        }
+    }
+}
+</script>
+<style>
+body {
+    background-color: #fcfcfb;
+    color: #3b3831;
+}
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 350px;
+    max-height: 50vh;
+}
+@media (min-width: 768px) {
+    .chart-container {
+        height: 450px;
+    }
+}
+.nav-btn.active {
+    background-color: #e8e5de;
+    border-left: 4px solid #5a6b8c;
+    font-weight: 600;
+}
+.view-section {
+    display: none;
+    animation: fadeIn 0.4s ease-in-out;
+}
+.view-section.active {
+    display: block;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body class="antialiased font-sans flex flex-col md:flex-row min-h-screen">
+
+<!-- Chosen Palette: Warm Sand & Slate Blue -->
+<!-- Application Structure Plan: The SPA uses a dashboard-style navigation architecture with a persistent sidebar (or top bar on mobile) and a dynamic main content area. This structure allows users to logically explore the distinct thematic pillars of the 2026 Future of Work report (Executive Summary, AI Adoption, Work Models, and Wellbeing) without linear constraints. It prioritizes user agency, allowing executives or analysts to jump directly to the data most relevant to them. -->
+<!-- Visualization & Content Choices: 
+1. Executive Summary -> Goal: Inform -> Method: Key KPI cards & text -> Interaction: Hover effects -> Justification: Provides immediate high-level context. 
+2. AI Adoption -> Goal: Compare -> Method: Grouped Bar Chart -> Interaction: Region filter dropdown -> Justification: Allows easy comparison across industries and dynamic drilling down by geography. Chart.js Canvas. 
+3. Work Models -> Goal: Change over time -> Method: Line Chart -> Interaction: Data point tooltips -> Justification: Shows the clear evolutionary trend of office vs remote work. Chart.js Canvas. 
+4. Wellbeing -> Goal: Relationships -> Method: Scatter Plot -> Interaction: Detailed tooltips -> Justification: Maps the complex correlation between AI productivity gains and employee burnout risk. Chart.js Canvas. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<nav class="w-full md:w-64 bg-sand-100 border-r border-sand-200 flex flex-col sticky top-0 md:h-screen z-10 shadow-sm md:shadow-none shrink-0">
+    <div class="p-6 border-b border-sand-200">
+        <h1 class="text-xl font-serif font-bold text-sand-900 leading-tight">2026 Future of Work & AI Synergy</h1>
+        <p class="text-xs text-sand-800 mt-2 tracking-wide uppercase">Interactive Report</p>
+    </div>
+    <div class="flex flex-row md:flex-col overflow-x-auto md:overflow-visible flex-grow p-4 gap-2">
+        <button onclick="app.switchView('summary')" id="nav-summary" class="nav-btn active flex items-center gap-3 px-4 py-3 text-left text-sm text-sand-800 hover:bg-sand-200 rounded transition-colors whitespace-nowrap md:whitespace-normal">
+            <span class="text-lg">&#128203;</span> Executive Summary
+        </button>
+        <button onclick="app.switchView('ai-adoption')" id="nav-ai-adoption" class="nav-btn flex items-center gap-3 px-4 py-3 text-left text-sm text-sand-800 hover:bg-sand-200 rounded transition-colors whitespace-nowrap md:whitespace-normal">
+            <span class="text-lg">&#129302;</span> AI Integration
+        </button>
+        <button onclick="app.switchView('work-models')" id="nav-work-models" class="nav-btn flex items-center gap-3 px-4 py-3 text-left text-sm text-sand-800 hover:bg-sand-200 rounded transition-colors whitespace-nowrap md:whitespace-normal">
+            <span class="text-lg">&#127986;</span> Work Models
+        </button>
+        <button onclick="app.switchView('wellbeing')" id="nav-wellbeing" class="nav-btn flex items-center gap-3 px-4 py-3 text-left text-sm text-sand-800 hover:bg-sand-200 rounded transition-colors whitespace-nowrap md:whitespace-normal">
+            <span class="text-lg">&#129496;</span> Wellbeing Matrix
+        </button>
+    </div>
+    <div class="p-6 text-xs text-sand-800 border-t border-sand-200 hidden md:block">
+        Prepared for internal strategy review. Data current as of Q1 2026.
+    </div>
+</nav>
+
+<main class="flex-grow p-6 md:p-12 overflow-y-auto w-full max-w-7xl mx-auto">
+    
+    <section id="view-summary" class="view-section active">
+        <header class="mb-10 border-b border-sand-200 pb-6">
+            <h2 class="text-3xl font-serif text-sand-900 mb-4">Executive Synthesis</h2>
+            <p class="text-lg leading-relaxed text-sand-800 max-w-3xl">
+                This dashboard translates the comprehensive "2026 Global Shift" report into an interactive exploration tool. Here, you will find high-level key performance indicators detailing the macroeconomic shifts caused by deep AI integration and the stabilization of post-pandemic work models. Use the sidebar navigation to drill down into specific data pillars.
+            </p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="bg-white p-6 rounded-xl border border-sand-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="text-sm font-semibold text-slateblue-600 uppercase tracking-wider mb-2">Global AI Adoption</div>
+                <div class="text-4xl font-bold text-sand-900 mb-2">78%</div>
+                <p class="text-sm text-sand-800">Of enterprise organizations have integrated generative AI into core daily workflows, up from 42% in 2023.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-sand-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="text-sm font-semibold text-slateblue-600 uppercase tracking-wider mb-2">Hybrid Stabilization</div>
+                <div class="text-4xl font-bold text-sand-900 mb-2">3.2 Days</div>
+                <p class="text-sm text-sand-800">The global average of in-office days for knowledge workers, indicating a finalized shift away from the 5-day office week.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-sand-200 shadow-sm hover:shadow-md transition-shadow">
+                <div class="text-sm font-semibold text-slateblue-600 uppercase tracking-wider mb-2">Productivity Output</div>
+                <div class="text-4xl font-bold text-sand-900 mb-2">+22%</div>
+                <p class="text-sm text-sand-800">Average measured productivity gain in cohorts utilizing advanced AI copilots, though accompanied by shifting burnout metrics.</p>
+            </div>
+        </div>
+
+        <div class="bg-sand-100 p-8 rounded-xl border border-sand-200">
+            <h3 class="text-xl font-serif text-sand-900 mb-4">Core Strategic Recommendations</h3>
+            <ul class="space-y-4 text-sand-800">
+                <li class="flex items-start gap-3">
+                    <span class="text-slateblue-600 font-bold mt-1">&#10140;</span>
+                    <div><strong>Shift focus from adoption to optimization:</strong> AI tools are present; the competitive advantage now lies in proprietary model training and seamless workflow integration.</div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="text-slateblue-600 font-bold mt-1">&#10140;</span>
+                    <div><strong>Formalize the "Digital Headquarters":</strong> Treat digital collaboration spaces with the same capital expenditure planning as physical real estate.</div>
+                </li>
+                <li class="flex items-start gap-3">
+                    <span class="text-slateblue-600 font-bold mt-1">&#10140;</span>
+                    <div><strong>Monitor the "AI Fatigue" metric:</strong> Implement aggressive wellbeing interventions as cognitive load shifts from manual task execution to constant high-level editing and strategic oversight.</div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="view-ai-adoption" class="view-section">
+        <header class="mb-10 border-b border-sand-200 pb-6">
+            <h2 class="text-3xl font-serif text-sand-900 mb-4">AI Integration by Sector</h2>
+            <p class="text-lg leading-relaxed text-sand-800 max-w-3xl">
+                This section illustrates the varying paces of AI adoption across major economic sectors. Use the regional filter below the chart to explore how geographic regulatory environments and investment cultures impact deployment rates. The data confirms that Technology and Finance lead, but Healthcare is accelerating rapidly in 2026.
+            </p>
+        </header>
+
+        <div class="bg-white p-6 rounded-xl border border-sand-200 shadow-sm mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-bold text-sand-900">Adoption Penetration (%)</h3>
+                <select id="region-filter" class="bg-sand-50 border border-sand-300 text-sand-900 text-sm rounded focus:ring-slateblue-500 focus:border-slateblue-500 block p-2 outline-none">
+                    <option value="global">Global Aggregate</option>
+                    <option value="na">North America</option>
+                    <option value="eu">Europe</option>
+                    <option value="apac">Asia-Pacific</option>
+                </select>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="aiChart"></canvas>
+            </div>
+            
+            <div class="mt-6 text-sm text-sand-800 bg-sand-50 p-4 rounded border border-sand-200" id="ai-insight-text">
+                <strong>Global Insight:</strong> Technology and Finance sectors have reached maturity in basic generative AI deployment. The current focus is on agentic, multi-step autonomous systems.
+            </div>
+        </div>
+    </section>
+
+    <section id="view-work-models" class="view-section">
+        <header class="mb-10 border-b border-sand-200 pb-6">
+            <h2 class="text-3xl font-serif text-sand-900 mb-4">Evolution of Work Models</h2>
+            <p class="text-lg leading-relaxed text-sand-800 max-w-3xl">
+                Tracking the shift from 2020 through 2026, this visualization demonstrates the stabilization of the "Hybrid" model as the dominant paradigm. Interact with the data points on the timeline to see specific year-over-year shifts. Notice the sharp decline of "Fully Remote" matching the decline of "Fully Office-Based" as organizations found middle ground.
+            </p>
+        </header>
+
+        <div class="bg-white p-6 rounded-xl border border-sand-200 shadow-sm mb-8">
+            <h3 class="text-lg font-bold text-sand-900 mb-6">Workforce Distribution (2020 - 2026)</h3>
+            <div class="chart-container">
+                <canvas id="workModelChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-sand-50 p-6 rounded-xl border border-sand-200">
+                <h4 class="font-bold text-sand-900 mb-2">&#127986; The Hybrid Consensus</h4>
+                <p class="text-sm text-sand-800">By 2026, 62% of organizations have settled on a structured hybrid model, typically mandating 2-3 anchor days in the office for collaborative tasks, leaving independent execution for remote days.</p>
+            </div>
+            <div class="bg-sand-50 p-6 rounded-xl border border-sand-200">
+                <h4 class="font-bold text-sand-900 mb-2">&#128187; The Remote Niche</h4>
+                <p class="text-sm text-sand-800">Fully remote work has stabilized at approximately 18% of the global knowledge workforce, heavily concentrated in specific tech, design, and asynchronous-first organizations.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-wellbeing" class="view-section">
+        <header class="mb-10 border-b border-sand-200 pb-6">
+            <h2 class="text-3xl font-serif text-sand-900 mb-4">Productivity vs. Wellbeing Matrix</h2>
+            <p class="text-lg leading-relaxed text-sand-800 max-w-3xl">
+                This scatter plot maps the critical relationship between AI-driven productivity gains and the risk of employee burnout across different organizational departments. Hover over individual data points to identify specific departments. The data reveals a concerning trend: high productivity gains often correlate with increased cognitive load and burnout risk.
+            </p>
+        </header>
+
+        <div class="bg-white p-6 rounded-xl border border-sand-200 shadow-sm mb-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <h3 class="text-lg font-bold text-sand-900">Departmental Matrix (Q1 2026)</h3>
+                <div class="text-xs flex gap-4 bg-sand-50 p-2 rounded border border-sand-200">
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#5a6b8c]"></span> Optimal</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#d6d1c6]"></span> Warning</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-[#3b3831]"></span> Critical</span>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="wellbeingChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="bg-sand-100 p-6 rounded-xl border border-sand-200">
+            <h4 class="font-serif text-lg text-sand-900 mb-3">Analytical Takeaway</h4>
+            <p class="text-sand-800 leading-relaxed text-sm">
+                Departments like <strong>Software Engineering</strong> and <strong>Content Marketing</strong> are positioned in the top right quadrant, indicating massive productivity boosts from AI generation tools. However, they concurrently exhibit the highest burnout markers. The qualitative data suggests this is due to the shift from "creators" to "editors," drastically increasing the volume of decisions required per hour. Management must intervene with forced cognitive breaks and revised volume expectations.
+            </p>
+        </div>
+    </section>
+
+</main>
+
+<script>
+const app = {
+    charts: {},
+    data: {
+        aiAdoption: {
+            global: [85, 82, 65, 58, 45, 30],
+            na: [92, 88, 70, 65, 50, 35],
+            eu: [80, 78, 62, 55, 48, 32],
+            apac: [86, 80, 66, 52, 40, 25],
+            labels: ['Technology', 'Finance', 'Marketing/Media', 'Healthcare', 'Manufacturing', 'Education'],
+            insights: {
+                global: "Global Insight: Technology and Finance sectors have reached maturity in basic generative AI deployment. The current focus is on agentic, multi-step autonomous systems.",
+                na: "North America Insight: Early and aggressive capital allocation has pushed NA to near saturation in Tech/Finance. Regulatory leniency aids rapid Healthcare deployment.",
+                eu: "Europe Insight: Adoption trails slightly due to stringent AI Act compliance requirements, particularly affecting Healthcare and Financial automated decision-making.",
+                apac: "Asia-Pacific Insight: Highly polarized adoption. Rapid integration in manufacturing tech hubs, but trailing in traditional education and local finance sectors."
+            }
+        },
+        workModels: {
+            labels: ['2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+            office: [85, 20, 35, 45, 30, 22, 20],
+            hybrid: [10, 30, 45, 40, 55, 60, 62],
+            remote: [5, 50, 20, 15, 15, 18, 18]
+        },
+        wellbeing: {
+            datasets: [{
+                label: 'Departments',
+                data: [
+                    {x: 45, y: 75, r: 12, dept: 'Software Eng', status: 'critical'},
+                    {x: 40, y: 68, r: 10, dept: 'Content Mktg', status: 'critical'},
+                    {x: 25, y: 40, r: 15, dept: 'Sales', status: 'warning'},
+                    {x: 30, y: 55, r: 8, dept: 'Customer Support', status: 'warning'},
+                    {x: 15, y: 20, r: 14, dept: 'HR', status: 'optimal'},
+                    {x: 20, y: 35, r: 9, dept: 'Finance/Accounting', status: 'optimal'},
+                    {x: 10, y: 15, r: 11, dept: 'Operations', status: 'optimal'}
+                ]
+            }]
+        }
+    },
+
+    init: function() {
+        this.setupEventListeners();
+        this.renderAIChart('global');
+        this.renderWorkModelChart();
+        this.renderWellbeingChart();
+    },
+
+    switchView: function(viewId) {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(`view-${viewId}`).classList.add('active');
+        document.getElementById(`nav-${viewId}`).classList.add('active');
+    },
+
+    setupEventListeners: function() {
+        document.getElementById('region-filter').addEventListener('change', (e) => {
+            this.updateAIChart(e.target.value);
+        });
+    },
+
+    renderAIChart: function(region) {
+        const ctx = document.getElementById('aiChart').getContext('2d');
+        if (this.charts.ai) this.charts.ai.destroy();
+
+        this.charts.ai = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: this.data.aiAdoption.labels,
+                datasets: [{
+                    label: '% Adoption Rate',
+                    data: this.data.aiAdoption[region],
+                    backgroundColor: '#5a6b8c',
+                    borderRadius: 4,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#3b3831',
+                        titleFont: { family: 'Inter', size: 14 },
+                        bodyFont: { family: 'Inter', size: 13 },
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + '% Integration';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#e8e5de' },
+                        ticks: { color: '#4a473e', font: {family: 'Inter'} }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { 
+                            color: '#4a473e', 
+                            font: {family: 'Inter'},
+                            callback: function(value) {
+                                const label = this.getLabelForValue(value);
+                                if (label.length > 12) {
+                                    return label.substr(0, 12) + '...';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    },
+
+    updateAIChart: function(region) {
+        this.charts.ai.data.datasets[0].data = this.data.aiAdoption[region];
+        this.charts.ai.update();
+        document.getElementById('ai-insight-text').innerHTML = `<strong>${this.data.aiAdoption.insights[region].split(':')[0]}:</strong> ${this.data.aiAdoption.insights[region].split(':')[1]}`;
+    },
+
+    renderWorkModelChart: function() {
+        const ctx = document.getElementById('workModelChart').getContext('2d');
+        
+        this.charts.work = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: this.data.workModels.labels,
+                datasets: [
+                    {
+                        label: 'Fully Office-Based',
+                        data: this.data.workModels.office,
+                        borderColor: '#3b3831',
+                        backgroundColor: '#3b3831',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointRadius: 4
+                    },
+                    {
+                        label: 'Hybrid (Structured)',
+                        data: this.data.workModels.hybrid,
+                        borderColor: '#5a6b8c',
+                        backgroundColor: '#5a6b8c',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointRadius: 4
+                    },
+                    {
+                        label: 'Fully Remote',
+                        data: this.data.workModels.remote,
+                        borderColor: '#d6d1c6',
+                        backgroundColor: '#d6d1c6',
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointRadius: 4
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { color: '#4a473e', font: {family: 'Inter', weight: 500}, usePointStyle: true, boxWidth: 8 }
+                    },
+                    tooltip: {
+                        backgroundColor: '#3b3831',
+                        titleFont: { family: 'Inter', size: 14 },
+                        bodyFont: { family: 'Inter', size: 13 },
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#e8e5de' },
+                        ticks: { color: '#4a473e', font: {family: 'Inter'}, callback: val => val + '%' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#4a473e', font: {family: 'Inter'} }
+                    }
+                }
+            }
+        });
+    },
+
+    renderWellbeingChart: function() {
+        const ctx = document.getElementById('wellbeingChart').getContext('2d');
+        
+        const pointColors = this.data.wellbeing.datasets[0].data.map(d => {
+            if(d.status === 'critical') return '#3b3831';
+            if(d.status === 'warning') return '#d6d1c6';
+            return '#5a6b8c';
+        });
+
+        this.charts.wellbeing = new Chart(ctx, {
+            type: 'bubble',
+            data: {
+                datasets: [{
+                    label: 'Departments',
+                    data: this.data.wellbeing.datasets[0].data,
+                    backgroundColor: pointColors,
+                    borderColor: 'transparent'
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#3b3831',
+                        titleFont: { family: 'Inter', size: 14 },
+                        bodyFont: { family: 'Inter', size: 13 },
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                const data = context.raw;
+                                return [
+                                    `Department: ${data.dept}`,
+                                    `Productivity Gain: +${data.x}%`,
+                                    `Burnout Risk Index: ${data.y}/100`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Productivity Output Gain (%)', color: '#4a473e', font: {weight: 'bold'} },
+                        min: 0,
+                        max: 60,
+                        grid: { color: '#e8e5de' },
+                        ticks: { color: '#4a473e' }
+                    },
+                    y: {
+                        title: { display: true, text: 'Burnout Risk Index (0-100)', color: '#4a473e', font: {weight: 'bold'} },
+                        min: 0,
+                        max: 100,
+                        grid: { color: '#e8e5de' },
+                        ticks: { color: '#4a473e' }
+                    }
+                }
+            }
+        });
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    app.init();
+});
+</script>
+</body>
+</html>
